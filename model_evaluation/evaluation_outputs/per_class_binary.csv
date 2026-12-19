@@ -1,0 +1,11 @@
+model,class,precision,recall,f1,support
+Majority class,FALSE POSITIVE,0.707,1.0,0.8283,748
+Majority class,CONFIRMED,0.0,0.0,0.0,310
+Logistic Regression,FALSE POSITIVE,0.97,0.8636,0.9137,748
+Logistic Regression,CONFIRMED,0.7398,0.9355,0.8262,310
+Random Forest,FALSE POSITIVE,0.9604,0.9412,0.9507,748
+Random Forest,CONFIRMED,0.8646,0.9065,0.885,310
+Gradient Boosting,FALSE POSITIVE,0.9658,0.9439,0.9547,748
+Gradient Boosting,CONFIRMED,0.8716,0.9194,0.8948,310
+MLP (deep learning),FALSE POSITIVE,0.9602,0.9358,0.9479,748
+MLP (deep learning),CONFIRMED,0.8541,0.9065,0.8795,310

@@ -1,0 +1,48 @@
+{
+  "errors": {
+    "total": 387,
+    "candidate": 363,
+    "fpConf": 24
+  },
+  "binary": {
+    "acc": 0.9313,
+    "accStd": 0.0045,
+    "f1": 0.9181,
+    "auc": 0.9805,
+    "seeds": 3
+  },
+  "snr": [
+    {
+      "lo": 0.0,
+      "hi": 11.8,
+      "n": 336,
+      "acc": 0.6131,
+      "accNoCand": 0.508,
+      "candShare": 0.4435
+    },
+    {
+      "lo": 11.8,
+      "hi": 22.6,
+      "n": 339,
+      "acc": 0.6342,
+      "accNoCand": 0.6272,
+      "candShare": 0.3274
+    },
+    {
+      "lo": 22.6,
+      "hi": 82.2,
+      "n": 332,
+      "acc": 0.8163,
+      "accNoCand": 0.8893,
+      "candShare": 0.1295
+    },
+    {
+      "lo": 82.2,
+      "hi": 8022.8,
+      "n": 336,
+      "acc": 0.8929,
+      "accNoCand": 0.9545,
+      "candShare": 0.0833
+    }
+  ]
+}
