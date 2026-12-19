@@ -1,6 +1,0 @@
-model,accuracy_mean,accuracy_std,balanced_acc_mean,balanced_acc_std,macro_f1_mean,macro_f1_std,roc_auc_mean,roc_auc_std,seconds_mean,seconds_std
-Majority class,0.532,0.0,0.3333,0.0,0.2315,0.0,0.5,0.0,0.0187,0.0
-Logistic Regression,0.66,0.0,0.6728,0.0,0.6426,0.0,0.8413,0.0,0.1523,0.0
-Random Forest,0.7502,0.0016,0.722,0.0018,0.7154,0.0019,0.8938,0.0002,1.2604,0.0161
-Gradient Boosting,0.766,0.0,0.731,0.0,0.7264,0.0,0.8959,0.0,3.6062,0.0751
-MLP (deep learning),0.7216,0.0067,0.7049,0.0049,0.6983,0.0064,0.8746,0.0036,8.9019,2.2229
