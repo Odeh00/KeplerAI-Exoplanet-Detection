@@ -18,7 +18,8 @@ Models:
 
 Every model is fit on train only. The MLP uses validation for early stopping.
 The test split is touched only once, at the end. Random models run with 5 seeds,
-and results are reported as mean +/- std.
+and results are reported as mean +/- std
+(5 seeds on 3 classes, 3 on 2 classes, the same as train_mlp.py and analyze_accuracy.py).
 
 Statistical check: a paired bootstrap over test STARS (not rows, because planets
 on the same star are not independent) gives a 95% interval for
@@ -205,8 +206,9 @@ def run_task(d, stars_all, task, args, out_dir):
     print(f"\n=== {task}: train {len(ytr)}, val {len(data['val'][1])}, test {len(yte)} rows, "
           f"{len(np.unique(stars))} test stars ===")
 
+    n_seeds = args.seeds if task == "3class" else args.binary_seeds
     runs, seed0 = [], {}
-    for seed in range(args.seeds):
+    for seed in range(n_seeds):
         for name, model in sklearn_models(seed).items():
             if name in DETERMINISTIC and seed > 0:
                 continue
@@ -227,7 +229,8 @@ def run_task(d, stars_all, task, args, out_dir):
 
     df = pd.DataFrame(runs)
     order = list(dict.fromkeys(df["model"]))
-    agg = df.groupby("model").agg(["mean", "std"]).drop(columns=["seed"], level=0)
+    agg = df.groupby("model").agg(["mean", lambda v: float(np.std(v))]).drop(columns=["seed"], level=0)
+    agg.columns = agg.columns.set_levels(["mean", "std"], level=1)
     agg.columns = [f"{a}_{b}" for a, b in agg.columns]
     agg = agg.loc[order].fillna(0.0)
     agg.round(4).to_csv(os.path.join(out_dir, f"results_{task}.csv"))
@@ -261,7 +264,8 @@ def fmt(m, s):
 def write_summary(results, args, path):
     lines = ["# KeplerAI - Model Evaluation", "",
              f"Same split as `preprocess.py` (grouped by star, 70/15/15). Test split used once. "
-             f"Random models: {args.seeds} seeds, mean ± std.", ""]
+             f"Random models: {args.seeds} seeds on 3 classes and {args.binary_seeds} on 2 classes "
+             f"(as in train_mlp.py and analyze_accuracy.py), mean ± std.", ""]
     if not HAS_TORCH:
         lines += ["> PyTorch was not found, so the MLP is missing from these tables. "
                   "Run again inside `kepler_env`.", ""]
@@ -296,6 +300,8 @@ def main():
     ap.add_argument("--csv", default=os.path.join(HERE, "data", "cumulative.csv"))
     ap.add_argument("--out", default=os.path.join(HERE, "evaluation_outputs"))
     ap.add_argument("--seeds", type=int, default=5)
+    ap.add_argument("--binary-seeds", type=int, default=3,
+                    help="seeds for the 2-class task (3, as in analyze_accuracy.py)")
     ap.add_argument("--epochs", type=int, default=200)
     ap.add_argument("--patience", type=int, default=25)
     ap.add_argument("--tasks", nargs="+", default=["3class", "binary"], choices=["3class", "binary"])

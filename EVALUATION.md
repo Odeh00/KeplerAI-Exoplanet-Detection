@@ -2,7 +2,7 @@
 
 This branch holds the model evaluation part of the project: how good the model really is on stars it never saw, and why it makes the mistakes it makes.
 
-All numbers use the same split as `preprocess.py`: grouped by star, 70% train / 15% validation / 15% test, so no star appears in two splits. The test split is used only once, at the end.
+All numbers use the same split and the same runs as `train_mlp.py` and `analyze_accuracy.py`, so they match the project website. The split comes from `preprocess.py`: grouped by star, 70% train / 15% validation / 15% test, so no star appears in two splits. The test split is used only once, at the end.
 
 ## Files
 
@@ -29,7 +29,7 @@ F1 by class: FALSE POSITIVE 0.805, CONFIRMED 0.782, CANDIDATE 0.534.
 - The same network trained on FALSE POSITIVE vs CONFIRMED only reaches **93.1% accuracy** and ROC AUC 0.98 (mean of 3 runs).
 - Weak signals are harder: accuracy rises from 61% for the weakest quarter of signals (SNR < 11.8) to 89% for the strongest (SNR > 82.2). Without candidates: 51% to 95%.
 
-## Comparison with baselines (macro F1, mean of 5 runs)
+## Comparison with baselines (macro F1; 5 runs on 3 classes, 3 runs on 2 classes)
 
 | Model | 3 classes | 2 classes |
 |---|---|---|
@@ -37,7 +37,7 @@ F1 by class: FALSE POSITIVE 0.805, CONFIRMED 0.782, CANDIDATE 0.534.
 | Logistic Regression | 0.643 | 0.870 |
 | Random Forest | 0.715 | 0.918 |
 | Gradient Boosting | 0.726 | 0.925 |
-| MLP (deep learning) | 0.698 | 0.917 |
+| MLP (deep learning) | 0.698 | 0.918 |
 
 Gradient boosting is slightly ahead of the MLP, but a paired bootstrap over test stars shows the difference is not significant (95% interval contains 0). On catalog numbers the MLP is as good as strong classic models; the expected gain from deep learning is on the raw light curves (CNN).
 
