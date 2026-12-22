@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kepler Exoplanet Hunter</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.4' cy='.35'%3E%3Cstop offset='0' stop-color='%23fff3c4'/%3E%3Cstop offset='.5' stop-color='%23ffd27a'/%3E%3Cstop offset='1' stop-color='%23ff9d4d'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='12' cy='12' r='11' fill='url(%23g)'/%3E%3Ccircle cx='15' cy='10' r='3.4' fill='%230b1020'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="web/css/style.css?v=19">
+</head>
+<body>
+<canvas id="space" aria-hidden="true"></canvas>
+<div class="tooltip" id="tip" role="tooltip" hidden></div>
+
+<!-- ================= presentation mode ================= -->
+<div class="deck" id="stage" hidden role="dialog" aria-modal="true" aria-labelledby="stCount">
+  <div class="deck-slide" id="stageSlide"></div>
+  <div class="deck-bar">
+    <div class="deck-prog"><i id="stProg"></i></div>
+    <span class="deck-brand"><span class="logo sm" aria-hidden="true"></span><span data-i18n="brand"></span></span>
+    <span class="deck-keys" data-i18n="stKeys"></span>
+    <div class="deck-ctl">
+      <button id="stPrev" data-i18n-title="prev" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <b id="stCount"></b>
+      <button id="stNext" data-i18n-title="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button id="stFull" data-i18n-title="stFull" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button id="stExit" class="deck-exit"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-i18n="stExit"></span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= top bar ================= -->
+<header class="topbar">
+  <a class="brand" href="#home">
+    <span class="logo" aria-hidden="true"></span>
+    <span><b data-i18n="brand">Kepler Exoplanet Hunter</b><small data-i18n="brandSub">Finding planets with deep learning</small></span>
+  </a>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" data-view="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-i18n="tabHome">Home</span></button>
+    <button class="tab" role="tab" data-view="idea"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span data-i18n="tabIdea">The idea</span></button>
+    <button class="tab" role="tab" data-view="explorer"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-25 12 12)"/></svg><span data-i18n="tabExplorer">Explorer</span></button>
+    <button class="tab" role="tab" data-view="light"><svg viewBox="0 0 24 24"><path d="M2 8h5l3 7h4l3-7h5"/></svg><span data-i18n="tabLight">Light under the curve</span></button>
+    <button class="tab" role="tab" data-view="model"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 7l3 4M7 17l3-4M14 12h3"/></svg><span data-i18n="tabModel">Model</span></button>
+    <button class="tab" role="tab" data-view="splits"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16M16 4v16"/></svg><span data-i18n="tabSplits">Data splits</span></button>
+    <button class="tab" role="tab" data-view="code"><svg viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg><span data-i18n="tabCode">Code</span></button>
+  </nav>
+  <div class="top-actions"><button class="present-btn" id="presentBtn"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8.5v5l4.5-2.5zM8 21h8M12 17v4"/></svg><span data-i18n="presentSite">Present</span></button>
+  <button class="lang-btn" id="langBtn" lang="ar">العربية</button></div>
+</header>
+
+<!-- ================= home ================= -->
+<section class="view" id="view-home">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <span class="eyebrow" data-i18n="homeEyebrow">NASA Kepler · Deep learning</span>
+        <h1 id="heroTitle">Finding planets <span>in starlight</span></h1>
+        <p data-i18n="homeLede"></p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#explorer"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-25 12 12)"/></svg><span data-i18n="ctaExplore">Explore planets</span></a>
+          <a class="btn gold" href="#light"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg><span data-i18n="ctaTransit">Watch a transit</span></a>
+          <a class="btn" href="#idea"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span data-i18n="ctaIdea">Read the idea</span></a>
+        </div>
+      </div>
+      <div class="hero-visual"><canvas id="heroCanvas"></canvas><div class="cap" data-i18n="heroCap"></div></div>
+    </div>
+    <div class="tiles" id="homeTiles"></div>
+    <div class="section-title"><h2 data-i18n="pipelineTitle">How it works</h2><span class="muted small" data-i18n="pipelineSub"></span></div>
+    <div class="steps" id="homeSteps"></div>
+    <div class="section-title"><h2 data-i18n="findingTitle"></h2></div>
+    <div class="card finding">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></div>
+      <div><p id="homeFinding"></p></div>
+    </div>
+    <div class="section-title"><h2 data-i18n="teamTitle">The team</h2><span class="muted small" data-i18n="teamLede"></span></div>
+    <div class="team" id="homeTeam"></div>
+  </div>
+</section>
+
+<!-- ================= the idea (content built in app.js from i18n.js) ================= -->
+<section class="view" id="view-idea">
+  <div class="wrap" id="ideaWrap"></div>
+</section>
+
+<!-- ================= explorer ================= -->
+<section class="view" id="view-explorer">
+  <div class="explorer">
+    <aside class="side" id="expSide">
+      <h2 data-i18n="expTitle">Planet explorer</h2>
+      <p class="lede" data-i18n="expLede"></p>
+      <div class="mini-stats" id="expStats"></div>
+      <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="expSearch" type="search" data-i18n-ph="searchPh" autocomplete="off"></label>
+      <div class="chips" id="expChips"></div>
+      <ul class="list" id="expList" role="listbox"></ul>
+      <div class="list-note" id="expNote"></div>
+    </aside>
+    <div class="stage"></div>
+  </div>
+  <div class="detail" id="detail" hidden></div>
+</section>
+
+<!-- ================= light under the curve ================= -->
+<section class="view" id="view-light">
+  <div class="wrap">
+    <span class="eyebrow" data-i18n="lightEyebrow">The signature feature</span>
+    <div class="section-title" style="margin-top:6px"><h2 data-i18n="lightTitle">Light under the curve</h2></div>
+    <p class="muted" data-i18n="lightLede" style="max-width:860px;line-height:1.75;margin:-4px 0 18px"></p>
+    <div class="light-layout">
+      <aside class="card light-side">
+        <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="lightSearch" type="search" data-i18n-ph="lightSearchPh" autocomplete="off"></label>
+        <button class="btn sm" id="randomBtn" style="width:100%;margin-top:10px"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></svg><span data-i18n="random">Random planet</span></button>
+        <h3 style="margin:16px 0 4px;font-size:14px" id="lightListTitle" data-i18n="pickTitle">Largest light areas</h3>
+        <div class="chips" id="lightChips" style="margin:8px 0"></div>
+        <ul class="list" id="lightList" role="listbox"></ul>
+      </aside>
+      <div class="grid">
+        <div class="card">
+          <div class="section-title" style="margin:0 0 12px;flex-wrap:wrap"><h3 id="lightName" style="font-size:20px"></h3><div class="badges" id="lightBadges" style="margin:0"></div></div>
+          <div class="sim">
+            <canvas id="simStar"></canvas>
+            <canvas id="simCurve"></canvas>
+            <span class="sim-tag" data-i18n="simTop"></span>
+            <span class="sim-tag b" data-i18n="simBottom"></span>
+          </div>
+          <div class="controls">
+            <div class="left">
+              <button class="btn sm primary" id="playBtn"></button>
+              <div class="seg" id="speedSeg" role="group" aria-label="speed">
+                <button data-s="0.5" aria-pressed="false">0.5×</button><button data-s="1" aria-pressed="true">1×</button><button data-s="2" aria-pressed="false">2×</button>
+              </div>
+            </div>
+            <span class="muted small" id="simNote" style="max-width:520px"></span>
+          </div>
+          <div class="readouts">
+            <div class="readout"><span data-i18n="roLive"></span><b class="gold ltr" id="roLive">—</b></div>
+            <div class="readout"><span data-i18n="roFull"></span><b class="ltr" id="roFull">—</b></div>
+            <div class="readout"><span data-i18n="roCatalog"></span><b class="ltr" id="roCatalog">—</b></div>
+            <div class="readout"><span data-i18n="roRatio"></span><b class="ltr" id="roRatio">—</b></div>
+          </div>
+        </div>
+        <div class="grid g2">
+          <div class="card"><div class="formula"><span class="eq" data-i18n-html="formulaEq"></span><span data-i18n="formulaBody"></span></div></div>
+          <div class="card" id="lightVerdict"></div>
+        </div>
+        <div class="card">
+          <h3 data-i18n="histTitle"></h3>
+          <p class="lede" data-i18n="histLede"></p>
+          <div class="legend" id="histLegend"></div>
+          <svg class="chart" id="hist" role="img"></svg>
+        </div>
+        <div class="card finding">
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></div>
+          <div><h3 data-i18n="findingTitle"></h3><p id="lightFinding"></p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= model ================= -->
+<section class="view" id="view-model">
+  <div class="wrap">
+    <span class="eyebrow" data-i18n="modelEyebrow"></span>
+    <div class="section-title" style="margin-top:6px"><h2 data-i18n="modelTitle">The neural network</h2></div>
+    <p class="muted" data-i18n="modelLede" style="max-width:860px;line-height:1.75;margin:-4px 0 0"></p>
+    <div class="tiles t5" id="modelTiles"></div>
+    <div class="grid g2">
+      <div class="card span2" id="cnnCard" hidden>
+        <span class="new-badge" data-i18n="cnnBadge"></span>
+        <h3 data-i18n="cnnTitle"></h3><p class="lede" id="cnnLede"></p>
+        <div class="cnn-grid">
+          <div><table class="tbl cnn-tbl" id="cnnTable"></table><p class="muted small" id="cnnNote" style="margin:10px 0 0"></p></div>
+          <div><h4 class="cnn-h" data-i18n="cnnPcTitle"></h4><div class="legend" id="cnnLegend"></div><svg class="chart" id="cnnPcChart" role="img"></svg></div>
+        </div>
+        <h4 class="cnn-h" data-i18n="cnnExTitle"></h4><p class="lede" data-i18n="cnnExLede"></p>
+        <div class="cnn-ex" id="cnnExamples"></div>
+        <h4 class="cnn-h" data-i18n="cnnCmTitle"></h4>
+        <div class="cnn-cms" id="cnnCms"></div>
+        <div class="finding" style="margin-top:18px"><div class="icon"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></div><div><p id="cnnFinding"></p></div></div>
+      </div>
+      <div class="card span2" id="whyCard">
+        <h3 data-i18n="whyTitle"></h3><p class="lede" data-i18n="whyLede"></p>
+        <div class="why-grid">
+          <div id="whyReasons" class="why-reasons"></div>
+          <div><h4 style="margin:0 0 4px;font-size:14px" data-i18n="snrTitle"></h4><p class="lede" data-i18n="snrLede" style="margin-bottom:8px"></p>
+            <div class="legend" id="snrLegend"></div><svg class="chart" id="snrChart" role="img"></svg>
+            <div class="bin-box" id="binBox"></div></div>
+        </div>
+      </div>
+      <div class="card span2">
+        <h3 data-i18n="archTitle"></h3><p class="lede" data-i18n="archLede"></p>
+        <svg class="arch" id="arch" viewBox="0 0 920 300" role="img"></svg>
+      </div>
+      <div class="card">
+        <h3 data-i18n="cmTitle"></h3><p class="lede" data-i18n="cmLede"></p>
+        <div id="cm"></div>
+        <p class="lede" style="margin:14px 0 0" data-i18n="cmNote"></p>
+      </div>
+      <div class="card">
+        <h3 data-i18n="pcTitle"></h3>
+        <table class="tbl" id="pcTable"></table>
+        <div class="finding" style="margin-top:18px">
+          <div class="icon"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 7l3 4M7 17l3-4M14 12h3"/></svg></div>
+          <div><h3 data-i18n="mlpTitle"></h3><p data-i18n="mlpBody"></p></div>
+        </div>
+      </div>
+      <div class="card"><h3 data-i18n="f1CurveTitle"></h3><div class="legend" id="f1Legend"></div><svg class="chart" id="f1Chart" role="img"></svg></div>
+      <div class="card"><h3 data-i18n="lossCurveTitle"></h3><div class="legend" id="lossLegend"></div><svg class="chart" id="lossChart" role="img"></svg></div>
+      <div class="card"><h3 data-i18n="impTitle"></h3><p class="lede" data-i18n="impLede"></p><svg class="chart" id="impChart" role="img"></svg><p class="muted small" id="impNote" style="margin:10px 0 0"></p></div>
+      <div class="card"><h3 data-i18n="ablTitle"></h3><p class="lede" data-i18n="ablLede"></p><div class="legend" id="ablLegend"></div><svg class="chart" id="ablChart" role="img"></svg><p class="muted" id="ablText" style="margin:12px 0 0;font-size:13.5px;line-height:1.7"></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= splits ================= -->
+<section class="view" id="view-splits">
+  <div class="wrap">
+    <span class="eyebrow" data-i18n="dataEyebrow"></span>
+    <div class="section-title" style="margin-top:6px"><h2 data-i18n="dataTitle">About the data</h2></div>
+    <p class="muted" id="dataLede" style="max-width:920px;line-height:1.85;margin:-4px 0 0;font-size:15px"></p>
+    <div class="tiles t5" id="dataTiles"></div>
+    <div class="grid g2">
+      <div class="card"><h3 data-i18n="rowTitle"></h3><p class="lede" data-i18n="rowLede"></p><div class="facts" id="dataRow"></div></div>
+      <div class="card"><h3 data-i18n="groupsTitle"></h3><div id="dataGroups" class="groups"></div></div>
+      <div class="card span2 gold-card">
+        <h3 data-i18n="labelsTitle"></h3>
+        <div class="labels-grid">
+          <p class="muted" data-i18n-html="labelsBody" style="margin:0;line-height:1.85;font-size:15px"></p>
+          <div><h4 style="margin:0 0 8px;font-size:14px" data-i18n="crossTitle"></h4><div id="dataCross"></div></div>
+        </div>
+      </div>
+      <div class="card span2">
+        <h3 data-i18n="dictTitle"></h3><p class="lede" data-i18n="dictLede"></p>
+        <label class="search" style="max-width:380px;margin-bottom:10px"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="dictSearch" type="search" data-i18n-ph="dictSearch" autocomplete="off"></label>
+        <div class="dict-wrap"><table class="tbl dict" id="dictTable"></table></div>
+        <p class="muted small" data-i18n="missingNote" style="margin:12px 0 0"></p>
+      </div>
+    </div>
+    <div style="height:38px"></div>
+    <span class="eyebrow" data-i18n="splitsEyebrow"></span>
+    <div class="section-title" style="margin-top:6px"><h2 data-i18n="splitsTitle"></h2></div>
+    <p class="muted" data-i18n="splitsLede" style="max-width:860px;line-height:1.75;margin:-4px 0 18px"></p>
+    <div class="split-cards" id="splitCards"></div>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card"><h3 data-i18n="mixTitle"></h3><p class="lede" data-i18n="mixLede"></p><div class="legend" id="mixLegend"></div><div id="mixBars"></div></div>
+      <div class="card"><h3 data-i18n="rulesTitle" style="margin-bottom:14px"></h3><ul class="rules" id="rules"></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= code ================= -->
+<section class="view" id="view-code">
+  <div class="wrap">
+    <span class="eyebrow" data-i18n="codeEyebrow"></span>
+    <div class="section-title" style="margin-top:6px"><h2 data-i18n="codeTitle"></h2><div class="badges" id="codeStats" style="margin:0"></div></div>
+    <p class="muted" data-i18n-html="codeLede" style="max-width:860px;line-height:1.75;margin:-4px 0 18px"></p>
+    <div class="crew" id="codeCrew"></div>
+    <div class="ide" id="codeIde">
+      <aside class="card tree">
+        <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="codeSearch" type="search" data-i18n-ph="codeSearchPh" autocomplete="off"></label>
+        <div class="results" id="codeResults" hidden></div>
+        <div id="codeTree"></div>
+      </aside>
+      <div class="card viewer">
+        <div class="viewer-head">
+          <span class="crumbs" id="codePath"></span>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span class="muted small" id="codeLines"></span>
+            <button class="btn sm" id="copyBtn"></button>
+            <button class="btn sm" id="dlBtn"></button>
+          </div>
+        </div>
+        <div class="talk" id="codeTalk" hidden></div>
+        <div class="file-desc" id="codeDesc"></div>
+        <pre class="code" id="codeView"></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- data (generated by preprocess.py, train_mlp.py and build_web.py), then the app -->
+<script src="web/data/planets_data.js"></script>
+<script src="web/data/model_results.js"></script>
+<script src="web/data/dataset_info.js"></script>
+<script src="web/data/accuracy_analysis.js"></script>
+<script src="web/data/cnn_results.js?v=19"></script>
+<script src="web/data/source_code.js?v=19"></script>
+<script src="web/js/i18n.js?v=19"></script>
+<script src="web/js/contributors.js?v=19"></script>
+<script src="web/js/highlight.js?v=19"></script>
+<script src="web/js/app.js?v=19"></script>
+</body>
+</html>

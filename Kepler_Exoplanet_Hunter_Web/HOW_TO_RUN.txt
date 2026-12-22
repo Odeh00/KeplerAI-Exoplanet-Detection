@@ -1,0 +1,23 @@
+KEPLER EXOPLANET HUNTER - HOW TO RUN THE WEBSITE
+
+EASIEST (Windows): double-click start_website.bat
+  The browser opens at http://localhost:8000
+  Keep the black window open. Close it to stop the website.
+
+WITH COMMANDS (Windows PowerShell):
+  cd "path\to\Kepler_Exoplanet_Hunter_Web"
+  python -m http.server 8000
+  Then open http://localhost:8000 in the browser.
+  Press Ctrl+C to stop.
+
+Mac / Linux:
+  cd path/to/Kepler_Exoplanet_Hunter_Web
+  python3 -m http.server 8000
+
+NO PYTHON? Double-click index.html. It also works opened as a file.
+
+Notes:
+- Python 3 is needed for the server (python.org). Nothing else to install.
+- If port 8000 is busy, use another number, e.g. python -m http.server 8080,
+  and open http://localhost:8080
+- Fonts load from the internet. Without internet the site still works with normal fonts.
